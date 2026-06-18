@@ -118,10 +118,6 @@ h2 {
   padding: 1.5rem;
 }
 
-.tab-panel[hidden] {
-  display: none;
-}
-
 /* ===================== STAT CARDS ===================== */
 .stats-grid {
   display: grid;
@@ -383,10 +379,6 @@ h2 {
   margin-left: 0.4rem;
 }
 
-.badge[hidden] {
-  display: none;
-}
-
 .badge--alert {
   background: var(--color-danger-light);
   color: var(--color-danger);
@@ -402,10 +394,6 @@ h2 {
   justify-content: center;
   padding: 1rem;
   z-index: 100;
-}
-
-.modal[hidden] {
-  display: none;
 }
 
 .modal__content {
