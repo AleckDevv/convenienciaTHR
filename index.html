@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Posto THR — Gerenciamento de Estoque</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <header class="app-header">
+      <div class="app-header__brand">
+        <span class="app-header__logo">⛽</span>
+        <div>
+          <h1>Posto THR</h1>
+          <p>Gerenciamento de Estoque da Conveniência</p>
+        </div>
+      </div>
+      <nav class="tabs">
+        <button class="tab tab--active" data-tab-target="dashboard">
+          Dashboard
+        </button>
+        <button class="tab" data-tab-target="produtos">Produtos</button>
+      </nav>
+      <div class="header-actions">
+        <button
+          class="btn btn--header"
+          id="btn-export-backup"
+          title="Baixar um arquivo JSON com todos os dados"
+        >
+          ⬇ Exportar Backup
+        </button>
+        <button
+          class="btn btn--header"
+          id="btn-import-backup"
+          title="Restaurar dados a partir de um arquivo JSON"
+        >
+          ⬆ Importar Backup
+        </button>
+        <input
+          type="file"
+          id="import-backup-input"
+          accept="application/json,.json"
+          hidden
+        />
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- ===================== DASHBOARD ===================== -->
+      <section class="tab-panel" data-tab-panel="dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-card__label">Produtos cadastrados</span>
+            <span class="stat-card__value" id="stat-total-produtos">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__label">Valor total em estoque</span>
+            <span class="stat-card__value" id="stat-valor-estoque"
+              >R$ 0,00</span
+            >
+          </div>
+          <div class="stat-card stat-card--alert">
+            <span class="stat-card__label">Itens com estoque baixo</span>
+            <span class="stat-card__value" id="stat-baixo-estoque">0</span>
+          </div>
+        </div>
+
+        <div class="dashboard-columns">
+          <div class="panel">
+            <h2>Alertas de estoque baixo</h2>
+            <ul class="alert-list" id="low-stock-list"></ul>
+            <p class="empty-state" id="low-stock-empty">
+              Nenhum produto com estoque baixo. 🎉
+            </p>
+          </div>
+
+          <div class="panel">
+            <h2>Movimentações recentes</h2>
+            <ul class="movement-list" id="recent-movements-list"></ul>
+            <p class="empty-state" id="recent-movements-empty">
+              Nenhuma movimentação registrada ainda.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== PRODUTOS ===================== -->
+      <section class="tab-panel" data-tab-panel="produtos" hidden>
+        <div class="toolbar">
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Pesquisar por nome..."
+            class="input input--search"
+          />
+          <label class="checkbox-label">
+            <input type="checkbox" id="low-stock-filter" />
+            Somente estoque baixo
+          </label>
+          <button class="btn" id="btn-export-excel">
+            ⬇ Exportar para Excel
+          </button>
+          <button class="btn btn--primary" id="btn-new-product">
+            + Novo Produto
+          </button>
+        </div>
+
+        <div class="table-wrapper panel">
+          <table class="product-table">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Preço</th>
+                <th>Quantidade</th>
+                <th>Qtd. mínima</th>
+                <th>Cadastro</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="product-table-body"></tbody>
+          </table>
+          <p class="empty-state" id="product-empty-state">
+            Nenhum produto encontrado.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================== MODAL: PRODUTO ===================== -->
+    <div class="modal" id="product-modal" hidden>
+      <div class="modal__content">
+        <div class="modal__header">
+          <h2 id="product-modal-title">Novo Produto</h2>
+          <button
+            class="modal__close"
+            id="product-modal-close"
+            aria-label="Fechar"
+          >
+            &times;
+          </button>
+        </div>
+        <form id="product-form" class="modal__body">
+          <input type="hidden" id="product-id" />
+          <ul class="form-errors" id="product-form-errors" hidden></ul>
+
+          <div class="form-group">
+            <label for="product-nome">Nome do produto *</label>
+            <input type="text" id="product-nome" class="input" required />
+          </div>
+
+          <div class="form-group">
+            <label for="product-preco">Preço de venda (R$) *</label>
+            <input
+              type="number"
+              id="product-preco"
+              class="input"
+              min="0"
+              step="0.01"
+              required
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="product-quantidade">Quantidade em estoque *</label>
+              <input
+                type="number"
+                id="product-quantidade"
+                class="input"
+                min="0"
+                step="1"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="product-quantidade-minima"
+                >Quantidade mínima (alerta) *</label
+              >
+              <input
+                type="number"
+                id="product-quantidade-minima"
+                class="input"
+                min="0"
+                step="1"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="modal__footer">
+            <button type="button" class="btn" id="product-modal-cancel">
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn--primary">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL: MOVIMENTAÇÃO ===================== -->
+    <div class="modal" id="movement-modal" hidden>
+      <div class="modal__content modal__content--small">
+        <div class="modal__header">
+          <h2 id="movement-modal-title">Movimentação de estoque</h2>
+          <button
+            class="modal__close"
+            id="movement-modal-close"
+            aria-label="Fechar"
+          >
+            &times;
+          </button>
+        </div>
+        <form id="movement-form" class="modal__body">
+          <input type="hidden" id="movement-produto-id" />
+          <input type="hidden" id="movement-tipo" />
+          <ul class="form-errors" id="movement-form-errors" hidden></ul>
+
+          <p class="current-stock" id="movement-current-stock"></p>
+
+          <div class="form-group">
+            <label for="movement-quantidade">Quantidade *</label>
+            <input
+              type="number"
+              id="movement-quantidade"
+              class="input"
+              min="1"
+              step="1"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="movement-observacao">Observação</label>
+            <input
+              type="text"
+              id="movement-observacao"
+              class="input"
+              placeholder="Opcional"
+            />
+          </div>
+
+          <div class="modal__footer">
+            <button type="button" class="btn" id="movement-modal-cancel">
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn--primary">Confirmar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="js/utils/BarramentoEventos.js"></script>
+    <script src="js/utils/auxiliares.js"></script>
+    <script src="js/utils/validadores.js"></script>
+    <script src="js/utils/exportacaoArquivo.js"></script>
+    <script src="js/models/Produto.js"></script>
+    <script src="js/models/Movimentacao.js"></script>
+    <script src="js/services/ServicoArmazenamento.js"></script>
+    <script src="js/services/ServicoProduto.js"></script>
+    <script src="js/services/ServicoMovimentacao.js"></script>
+    <script src="js/services/ServicoExportacao.js"></script>
+    <script src="js/services/ServicoBackup.js"></script>
+    <script src="js/views/VisaoNotificacao.js"></script>
+    <script src="js/views/VisaoTabelaProduto.js"></script>
+    <script src="js/views/VisaoFormularioProduto.js"></script>
+    <script src="js/views/VisaoFormularioMovimentacao.js"></script>
+    <script src="js/views/VisaoPainel.js"></script>
+    <script src="js/controllers/ControladorProduto.js"></script>
+    <script src="js/controllers/ControladorMovimentacao.js"></script>
+    <script src="js/controllers/ControladorPainel.js"></script>
+    <script src="js/controllers/ControladorExportacao.js"></script>
+    <script src="js/controllers/ControladorBackup.js"></script>
+    <script src="js/aplicativo.js"></script>
+  </body>
+</html>
